@@ -1,5 +1,8 @@
-import subprocess
+import sys
+
+from fault import archive
+from fault.capture import collect
 
 
 if __name__ == "__main__":
-    subprocess.run(["ipconfig", "/all"], check=True)
+    archive.write(sys.argv[1], collect())
