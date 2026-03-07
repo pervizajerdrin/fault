@@ -7,6 +7,7 @@ from datetime import datetime
 from . import __version__, archive, redact
 from .archive import FaultError
 from .capture import DNS_DEFAULT, TCP_DEFAULT, check_host, collect
+from .compare import compare, format_lines
 
 
 def tcp_target(value):
@@ -24,7 +25,7 @@ def host_name(value):
 
 
 def parser():
-    top = argparse.ArgumentParser(prog="fault", description="Capture Windows network state.")
+    top = argparse.ArgumentParser(prog="fault", description="Capture and compare Windows network state.")
     top.add_argument("--version", action="version", version=f"fault {__version__}")
     commands = top.add_subparsers(dest="command", required=True)
 
@@ -37,6 +38,7 @@ def parser():
     cap.add_argument("--no-redact", action="store_true", help="store real addresses and names")
 
     for name, help_text, files in (
+        ("compare", "show what changed between two captures", ("old", "new")),
         ("inspect", "show everything a capture contains", ("file",)),
     ):
         command = commands.add_parser(name, help=help_text)
@@ -75,9 +77,27 @@ def run_capture(args):
     return 2 if failed else 0
 
 
+def run_compare(args):
+    old, new = load(args.old, args), load(args.new, args)
+    ids = [c.manifest.get("key_id") for c in (old, new)]
+    if all(ids) and ids[0] != ids[1]:
+        print("fault: warning: captures use different redaction keys; names and addresses will not match", file=sys.stderr)
+    changes, skipped = compare(old, new)
+    if args.json:
+        print(json.dumps({"changes": changes, "skipped": skipped}, indent=1))
+    else:
+        for line in format_lines(changes, skipped):
+            print(line)
+    if changes:
+        return 1
+    return 2 if skipped else 0
+
+
 def run(args):
     if args.command == "capture":
         return run_capture(args)
+    if args.command == "compare":
+        return run_compare(args)
     capture = load(args.file, args)
     if args.json:
         print(json.dumps(asdict(capture), indent=1))
