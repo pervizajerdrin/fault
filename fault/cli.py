@@ -8,6 +8,7 @@ from . import __version__, archive, redact
 from .archive import FaultError
 from .capture import DNS_DEFAULT, TCP_DEFAULT, check_host, collect
 from .compare import compare, format_lines
+from .report import report
 
 
 def tcp_target(value):
@@ -39,13 +40,15 @@ def parser():
 
     for name, help_text, files in (
         ("compare", "show what changed between two captures", ("old", "new")),
+        ("report", "summarize a capture for a ticket", ("file",)),
         ("inspect", "show everything a capture contains", ("file",)),
     ):
         command = commands.add_parser(name, help=help_text)
         for file in files:
             command.add_argument(file)
         command.add_argument("--no-redact", action="store_true", help="do not redact an unredacted file")
-        command.add_argument("--json", action="store_true")
+        if name != "report":
+            command.add_argument("--json", action="store_true")
     return top
 
 
@@ -99,7 +102,9 @@ def run(args):
     if args.command == "compare":
         return run_compare(args)
     capture = load(args.file, args)
-    if args.json:
+    if args.command == "report":
+        print(report(capture))
+    elif args.json:
         print(json.dumps(asdict(capture), indent=1))
     else:
         for key, value in capture.manifest.items():
