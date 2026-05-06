@@ -9,6 +9,7 @@ from .archive import FaultError
 from .capture import DNS_DEFAULT, TCP_DEFAULT, check_host, collect
 from .compare import compare, format_lines
 from .report import report
+from .watch import watch
 
 
 def tcp_target(value):
@@ -25,6 +26,12 @@ def host_name(value):
         raise argparse.ArgumentTypeError(str(error))
 
 
+def positive(value):
+    if not value.isdigit() or int(value) < 1:
+        raise argparse.ArgumentTypeError(f"expected a whole number above 0, got {value!r}")
+    return int(value)
+
+
 def parser():
     top = argparse.ArgumentParser(prog="fault", description="Capture and compare Windows network state.")
     top.add_argument("--version", action="version", version=f"fault {__version__}")
@@ -37,6 +44,10 @@ def parser():
     cap.add_argument("--trace", type=host_name, metavar="HOST", help="trace the route to HOST")
     cap.add_argument("--no-probes", action="store_true", help="send no test traffic")
     cap.add_argument("--no-redact", action="store_true", help="store real addresses and names")
+
+    monitor = commands.add_parser("watch", help="log when the connection drops and comes back")
+    monitor.add_argument("--interval", type=positive, default=5, metavar="SECONDS")
+    monitor.add_argument("--for", dest="minutes", type=positive, metavar="MINUTES", help="stop by itself (default: Ctrl+C)")
 
     for name, help_text, files in (
         ("compare", "show what changed between two captures", ("old", "new")),
@@ -99,6 +110,14 @@ def run_compare(args):
 def run(args):
     if args.command == "capture":
         return run_capture(args)
+    if args.command == "watch":
+        # Flushed per line so a redirected log is current if the machine dies.
+        drops = watch(
+            lambda line: print(line, flush=True),
+            interval=args.interval,
+            duration=args.minutes and args.minutes * 60,
+        )
+        return 1 if drops else 0
     if args.command == "compare":
         return run_compare(args)
     capture = load(args.file, args)
