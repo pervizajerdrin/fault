@@ -92,13 +92,14 @@ def clean_addresses(records):
 
 
 def clean_dns(records):
-    # Servers arrive space-joined: Windows PowerShell serializes a nested array as
-    # {"value": [...], "Count": n}. fec0:0:0:ffff::n are placeholders Windows lists
-    # when no IPv6 resolver is configured.
-    return [
-        {**r, "servers": list(dict.fromkeys(s for s in r["servers"].split() if not s.startswith("fec0:0:0:ffff::")))}
-        for r in records
-    ]
+    # PowerShell wraps nested arrays in {value, Count}, so the query joins them.
+    # Windows lists fec0 placeholders when there is no IPv6 resolver.
+    cleaned = []
+    for record in records:
+        servers = (record.get("servers") or "").split()
+        usable = (s for s in servers if not s.startswith("fec0:0:0:ffff::"))
+        cleaned.append({**record, "servers": list(dict.fromkeys(usable))})
+    return cleaned
 
 
 def clean_routes(records):
