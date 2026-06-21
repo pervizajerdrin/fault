@@ -1,0 +1,11 @@
+{
+ "adapters": [{"name": "Wi-Fi", "status": "Up", "mac": "02-00-5E-10-00-01", "speed": "144 Mbps"}],
+ "addresses": [{"alias": "Wi-Fi", "address": "169.254.7.9", "length": 16, "origin": "WellKnown"}],
+ "routes": [],
+ "dns": [{"alias": "Wi-Fi", "family": "IPv4", "servers": []}],
+ "profiles": [{"alias": "Wi-Fi", "network": "Example Office", "ipv4": "NoTraffic"}],
+ "probes": [
+  {"kind": "dns", "target": "example.com", "ok": false, "status": "NotResolved"},
+  {"kind": "tcp", "target": "1.1.1.1:443", "ok": false, "status": "Unreachable"}
+ ]
+}

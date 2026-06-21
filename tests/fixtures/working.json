@@ -1,0 +1,15 @@
+{
+ "adapters": [{"name": "Wi-Fi", "status": "Up", "mac": "02-00-5E-10-00-01", "speed": "866.7 Mbps"}],
+ "addresses": [{"alias": "Wi-Fi", "address": "192.168.1.20", "length": 24, "origin": "Dhcp"}],
+ "routes": [
+  {"alias": "Wi-Fi", "prefix": "0.0.0.0/0", "next_hop": "192.168.1.1", "metric": 0},
+  {"alias": "Wi-Fi", "prefix": "192.168.1.0/24", "next_hop": "0.0.0.0", "metric": 256}
+ ],
+ "dns": [{"alias": "Wi-Fi", "family": "IPv4", "servers": ["192.168.1.1"]}],
+ "profiles": [{"alias": "Wi-Fi", "network": "Example Office", "ipv4": "Internet"}],
+ "probes": [
+  {"kind": "ping", "target": "192.168.1.1", "ok": true, "status": "Success"},
+  {"kind": "dns", "target": "example.com", "ok": true, "status": "Success"},
+  {"kind": "tcp", "target": "1.1.1.1:443", "ok": true, "status": "Success"}
+ ]
+}
