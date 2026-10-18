@@ -11,6 +11,7 @@ from .archive import FaultError
 from .capture import DNS_DEFAULT, TCP_DEFAULT, collect
 from .compare import compare, format_lines
 from .report import diagnose, report
+from .watch import watch
 
 FILE_TYPES = [("fault captures", "*.fault")]
 INTRO = """Capture while the network works, and again when it breaks.
@@ -116,6 +117,43 @@ def main(argv=None):
         if new:
             run("comparing", lambda progress: compare_text(old, new))
 
+    watching = threading.Event()
+
+    def on_watch():
+        if watch_button["text"] == "Stop":
+            watching.set()
+            return
+        watching.clear()
+        lines, failed = [], []
+
+        def job():
+            try:
+                watch(lines.append, stop=watching)
+            except Exception as error:
+                failed.append(f"unexpected error: {error!r}")
+
+        def poll(shown=0):
+            alive = thread.is_alive()
+            current = lines + failed
+            if len(current) != shown:
+                show("\n".join(current))
+                output.see("end")
+            if alive:
+                window.after(500, poll, len(current))
+                return
+            watch_button.config(text="Watch")
+            status.config(text="ready")
+            for button in buttons:
+                button.state(["!disabled"])
+
+        for button in buttons:
+            button.state(["disabled"])
+        watch_button.config(text="Stop")
+        status.config(text="watching the connection; leave this window open")
+        thread = threading.Thread(target=job, daemon=True)
+        thread.start()
+        poll()
+
     def on_copy():
         window.clipboard_clear()
         window.clipboard_append(output.get("1.0", "end-1c"))
@@ -132,6 +170,8 @@ def main(argv=None):
         buttons.append(button)
     copy_button = ttk.Button(bar, text="Copy", command=on_copy)
     copy_button.pack(side="left", padx=(0, 8))
+    watch_button = ttk.Button(bar, text="Watch", command=on_watch)
+    watch_button.pack(side="left", before=copy_button, padx=(0, 8))
 
     show(INTRO)
     if len(argv) == 1:
