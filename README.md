@@ -48,9 +48,10 @@ IPv6 gateways. See `capture --help` for custom DNS, TCP and trace targets.
 ```powershell
 python -m unittest discover -s tests -t .
 python -m pip install pyinstaller
-pyinstaller --onefile --name fault fault_main.py
-pyinstaller --onefile --windowed --name fault-gui fault_gui.py
+python build.py
 ```
+
+Both executables land in `dist/` and use `fault.ico` for their Windows icons.
 
 The fixtures are hand-written. The executables are unsigned, so SmartScreen
 may ask before running them. For scripts, `compare` exits 0 for no changes,

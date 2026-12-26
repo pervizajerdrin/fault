@@ -4,6 +4,7 @@ import threading
 import time
 import tkinter as tk
 from datetime import datetime
+from pathlib import Path
 from tkinter import filedialog, ttk
 
 from . import archive, redact
@@ -47,6 +48,9 @@ def main(argv=None):
 
     window = tk.Tk()
     window.title("fault")
+    icon = Path(__file__).resolve().parent.parent / "fault.ico"
+    if sys.platform == "win32" and icon.is_file():
+        window.iconbitmap(default=str(icon))
     scale = window.winfo_fpixels("1i") / 96
     window.geometry(f"{int(760 * scale)}x{int(560 * scale)}")
 
