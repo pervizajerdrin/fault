@@ -1,3 +1,5 @@
+<img src="fault-ethernet.png" width="96" alt="Pixel-art Ethernet plug with a broken cable">
+
 # fault
 
 Windows says I'm connected, but nothing loads. By the time I've checked
